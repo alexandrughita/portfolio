@@ -1,8 +1,14 @@
 const $=s=>document.querySelector(s), all=s=>[...document.querySelectorAll(s)]
 const examples=[
-['Din e-mail în ofertă','Un client cere un preț. Asistentul extrage cerințele, semnalează detaliile lipsă și pregătește o ofertă după modelul firmei. Primești oferta pe telefon, verifici prețul și decizi dacă o trimiți.','Pornim cu exemple anonimizate și măsurăm timpul economisit și câte corecturi sunt necesare.'],
-['Un asistent pe site','Conectez asistentul la paginile și documentele aprobate de tine. Poate explica serviciile, verifica detaliile unei cereri și pregăti un rezumat pentru echipa de vânzări.','Când îi lipsesc informații, trimite întrebarea unui coleg. Testăm împreună și cazurile în care ar trebui să se oprească.'],
-['Reguli clare pentru date','Stabilim ce informații pot ajunge la model, ce anonimizăm și ce rămâne în firmă. Verificăm accesul pe roluri, setările de păstrare a datelor și permisiunile integrărilor.','Echipa primește un ghid practic. Pentru acțiuni sensibile, cum ar fi trimiterea unei oferte, păstrăm aprobarea umană.']]
+ {role:'guard',alt:'un câine robot de pază',title:'Cine are acces la date?',
+  text:'Înainte să conectăm AI-ul la documentele firmei, stabilim ce poate citi și ce rămâne privat. Testăm accesul cu date fictive și cerem aprobarea ta înainte de trimiterea ofertelor.'},
+ {role:'math',alt:'un robot cu ochelari și o tablă de calcul',title:'Din e-mail în ofertă',
+  text:'Un client cere un preț. Asistentul extrage cantitățile din e-mail și calculează totalul folosind lista ta de tarife. Primești oferta pe telefon, verifici cifrele și decizi dacă o trimiți.'},
+ {role:'support',alt:'un robot cu cască și microfon',title:'Un asistent pe site',
+  text:'Un vizitator întreabă când îi poți livra comanda. Asistentul consultă condițiile de livrare și îi răspunde pe loc. Dacă e nevoie de ajutor, trimite echipei un rezumat al cererii.'},
+ {role:'detective',alt:'un robot detectiv cu lupă',title:'De unde vine răspunsul?',
+  text:'Pe site apar 14 zile pentru retur, iar în ghidul intern apar 30. Asistentul îți arată ambele surse și cere o confirmare înainte să îi răspundă clientului.'}
+]
 $('.tape div').innerHTML=('<span>'+['Web design','Consultanță AI','E-commerce','SEO','Automatizări','WordPress','AI Search','Securitate'].map(x=>'<b>'+x+'</b>').join('')+'</span>').repeat(3)
 
 all('#list details').forEach((d,i)=>{
@@ -14,14 +20,6 @@ all('#list details').forEach((d,i)=>{
 })
 
 const reduce=matchMedia('(prefers-reduced-motion: reduce)')
-const buttons=all('.tabs button')
-buttons.forEach((b,i)=>b.onclick=()=>{
- buttons.forEach(el=>el.setAttribute('aria-pressed',el===b))
- const [title,p,q]=examples[i]
- $('#example').innerHTML='<h3>'+title+'</h3><p>'+p+'</p><p>'+q+'</p>'
- if(!reduce.matches)$('#example').animate([{opacity:0,transform:'translateX(10px)'},{opacity:1,transform:'none'}],{duration:260})
-})
-buttons[0].click()
 const menu=$('.menu')
 function toggle(state){menu.setAttribute('aria-expanded',state);$('#links').classList.toggle('open',state)}
 menu.onclick=()=>toggle(!$('#links').classList.contains('open'))
@@ -30,8 +28,9 @@ document.addEventListener('click',e=>{
  if(!menu.contains(e.target))toggle(false)
  const a=e.target.closest('a[href="#contact"]')
  if(a){const topic=a.dataset.topic||'Proiect web sau AI'
- $('#email').href='mailto:holla@alexandrughita.eu?subject='+encodeURIComponent(topic)
- $('.actions a[href^="https://wa.me"]').href='https://wa.me/40723360305?text='+encodeURIComponent('Ciao, Alex! Aș vrea să discutăm despre: '+topic+'.')}
+ $('#email').href=$('#email').href.split('?')[0]+'?subject='+encodeURIComponent(topic)
+ const whatsapp=$('.actions a[href^="https://wa.me"]')
+ whatsapp.href=whatsapp.href.split('?')[0]+'?text='+encodeURIComponent('Ciao, Alex! Aș vrea să discutăm despre: '+topic+'.')}
 })
 const io=new IntersectionObserver(entries=>entries.forEach(e=>{if(e.isIntersecting){
  if(!reduce.matches)e.target.animate([{opacity:0,transform:'translateY(44px)'},{opacity:1,transform:'none'}],{duration:700,easing:'cubic-bezier(.16,1,.3,1)'})
@@ -41,6 +40,7 @@ all('.reveal').forEach(el=>io.observe(el))
 let queued=false
 function move(){
  queued=false
+ cycleCompanion()
  if(reduce.matches)return
  all('.blob').forEach(el=>{let r=el.parentNode.getBoundingClientRect()
  if(r.bottom>0&&r.top<innerHeight)el.style.translate='0 '+Math.max(-24,Math.min(24,Math.round((innerHeight/2-r.top-r.height/2)*.14)))+'px'})
@@ -97,6 +97,7 @@ function updateAI(){
  label(waveButton,stopAI)
  const active=loaded&&aiVisible&&!stopAI&&!document.hidden
  phoneScene.classList.toggle('running',active)
+ scheduleExample()
  if(active)gesture(0)
  else phoneScene.querySelectorAll('div').forEach(el=>el.style.backgroundImage='none')
 }
@@ -104,4 +105,137 @@ waveButton.onclick=()=>{stopAI=!stopAI;updateAI()}
 reduce.addEventListener('change',()=>{stopAI=reduce.matches;updateAI()})
 document.addEventListener('visibilitychange',updateAI)
 new IntersectionObserver(([e])=>{aiVisible=e.isIntersecting;updateAI()}).observe(phoneScene)
-Promise.all(frames.map(im=>im.decode())).then(()=>{loaded=true;updateAI()}).catch(()=>{waveButton.hidden=true})
+Promise.all(frames.map(im=>im.decode())).then(()=>{loaded=true;updateAI()}).catch(()=>{updateAI()})
+
+// The copy and companion share a single scroll index, with no scroll capture.
+const companion=document.createElement('span')
+companion.className='companion'
+companion.setAttribute('aria-hidden','true')
+const figure=phoneScene.querySelector('img')
+const panel=$('#example')
+panel.setAttribute('aria-live','off')
+$('#ai .tabs').remove()
+const copies=examples.map(({title,text})=>{
+ const copy=document.createElement('div')
+ copy.innerHTML='<h3>'+title+'</h3><p>'+text+'</p>'
+ panel.append(copy)
+ return copy
+})
+let current=-1
+function showExample(index){
+ if(index===current)return
+ const {role,alt}=examples[index]
+ companion.dataset.role=role
+ if(companion.isConnected)figure.alt='Alex derulează pe telefon alături de '+alt+'.'
+ copies.forEach((copy,i)=>copy.classList.toggle('active',i===index))
+ if(current!==-1 && !stopAI && !reduce.matches){
+  companion.getAnimations().forEach(animation=>animation.cancel())
+  companion.animate([
+   {opacity:.25,translate:'0 7%',rotate:'4deg'},
+   {opacity:1,translate:'0 -2%',rotate:'-1deg',offset:.72},
+   {opacity:1,translate:'0 0',rotate:'0deg'}
+  ],{duration:190,easing:'steps(6,end)'})
+  copies[index].animate([{opacity:.25,translate:'0 8px'},{opacity:1,translate:'0 0'}],{duration:180})
+ }
+ current=index
+}
+showExample(0)
+let exampleTimer, lastScroll=-Infinity, previousY=scrollY
+function advanceExample(direction){
+ showExample((current+direction+examples.length)%examples.length)
+}
+function scheduleExample(){
+ clearTimeout(exampleTimer)
+ if(!aiVisible || stopAI || document.hidden)return
+ exampleTimer=setTimeout(()=>{
+  advanceExample(1)
+  scheduleExample()
+ },5000)
+}
+// Group trackpad inertia and smooth scrolling into one gesture.
+function cycleCompanion(){
+ const delta=scrollY-previousY
+ previousY=scrollY
+ if(!delta || document.hidden)return
+ const now=performance.now()
+ const newGesture=now-lastScroll>180
+ lastScroll=now
+ if(!aiVisible)return
+ if(newGesture)advanceExample(Math.sign(delta))
+ scheduleExample()
+}
+const sheet=new Image()
+sheet.src=new URL('companions.webp',figure.src).href
+sheet.decode().then(()=>{
+ phoneScene.append(companion)
+ phoneScene.classList.add('with-crew')
+ figure.alt='Alex derulează pe telefon alături de '+examples[current].alt+'.'
+}).catch(()=>{}) // Leave the original illustration if the sheet is unavailable.
+
+// Each M in the original word artwork starts a separate pen stroke.
+async function readInk(word) {
+ const url=word.style.getPropertyValue('--art').match(/url\(["']?([^"')]+)["']?\)/)[1]
+ const response=await fetch(url)
+ if(!response.ok)throw Error('Missing ink artwork')
+ const svg=new DOMParser().parseFromString(await response.text(),'image/svg+xml').documentElement
+ const path=svg.querySelector('path')
+ const data=path.getAttribute('d')
+ const ends=Array.from(data.matchAll(/M/g),m=>m.index)
+ if(!ends.length)throw Error('Missing strokes')
+ ends.push(data.length)
+ path.setAttribute('stroke','currentColor')
+ path.removeAttribute('d')
+ svg.setAttribute('aria-hidden','true')
+ return {word,svg,path,data,ends}
+}
+
+function drawInk(heading,words){
+ const count=words.reduce((sum,w)=>sum+w.ends.length-1,0)
+ const duration=Math.min(1550,650+count*1.1)
+ for(const {word,svg} of words)word.append(svg)
+ heading.classList.add('drawing')
+ const start=performance.now()
+ function frame(now){
+  const progress=(now-start)/duration
+  if(progress>=1 || reduce.matches || !heading.isConnected){
+   heading.classList.remove('drawing')
+   for(const {svg} of words)svg.remove()
+   return
+  }
+  let remaining=Math.max(1,Math.floor(progress*count))
+  for(const w of words){
+   const strokes=w.ends.length-1
+   const end=w.ends[Math.min(remaining,strokes)]
+   if(w.end!==end){
+    w.path.setAttribute('d',w.data.slice(0,end))
+    w.end=end
+   }
+   remaining-=strokes
+   if(remaining<=0)break
+  }
+  requestAnimationFrame(frame)
+ }
+ requestAnimationFrame(frame)
+}
+
+if(!reduce.matches && CSS.supports('mask-image','url(x)')){
+ const inkObserver=new IntersectionObserver(entries=>{
+  for(const {target,isIntersecting} of entries){
+   if(!isIntersecting)continue
+   inkObserver.unobserve(target)
+   target.classList.remove('ink-ready')
+   if(!reduce.matches)drawInk(target,artwork.get(target))
+   artwork.delete(target)
+  }
+ },{threshold:.12})
+ const artwork=new WeakMap()
+ for(const heading of all('h1,h2')){
+  const words=[...heading.querySelectorAll('.ink')]
+  if(!words.length)continue
+  heading.classList.add('ink-ready')
+  Promise.all(words.map(readInk)).then(parts=>{
+   artwork.set(heading,parts)
+   inkObserver.observe(heading)
+  }).catch(()=>heading.classList.remove('ink-ready'))
+ }
+}
