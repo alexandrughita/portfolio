@@ -31,7 +31,10 @@ for (const page of pages) {
   if (canonical.length === 1 && canonical[0] === page.url) pass(page.file + ': canonical'); else fail(page.file + ': incorrect canonical');
   const hreflang = Object.fromEntries(all.filter(n => n.tagName === 'link' && attrs(n).hreflang).map(n => [attrs(n).hreflang, attrs(n).href]));
   if (hreflang.ro === base + '/' && hreflang.en === base + '/en/' && hreflang['x-default'] === base + '/') pass(page.file + ': reciprocal hreflang declarations'); else fail(page.file + ': hreflang set is incomplete or incorrect');
-  if (all.filter(n => n.tagName === 'h1').length === 1) pass(page.file + ': exactly one H1'); else fail(page.file + ': expected exactly one H1');
+  const h1 = all.filter(n => n.tagName === 'h1');
+  if (h1.length === 1) pass(page.file + ': exactly one H1'); else fail(page.file + ': expected exactly one H1');
+  const h1Text = h1[0] ? getText(h1[0]).replace(/\\s+/g, ' ').trim() : '';
+  if (page.lang === 'ro' ? h1Text.includes('Salut, eu sunt Alex.') : h1Text.includes('Hi! I’m Alex.')) pass(page.file + ': expected hero greeting'); else fail(page.file + ': unexpected hero greeting');
   if (!metas.some(a => a.name === 'robots' && /noindex/i.test(a.content || ''))) pass(page.file + ': no accidental noindex'); else fail(page.file + ': noindex found');
   for (const key of ['og:title','og:description','og:url','og:image','twitter:card','twitter:title','twitter:description','twitter:image']) {
     if (metas.some(a => (a.property === key || a.name === key) && a.content?.trim())) pass(page.file + ': ' + key); else fail(page.file + ': missing ' + key);
@@ -46,6 +49,30 @@ if (ro && en) {
   const descOf = x => attrs(x.all.find(n => n.tagName === 'meta' && attrs(n).name === 'description')).content;
   if (titleOf(ro) !== titleOf(en)) pass('language titles are unique'); else fail('language titles are duplicated');
   if (descOf(ro) !== descOf(en)) pass('language descriptions are unique'); else fail('language descriptions are duplicated');
+}
+// Check same-origin anchors and file links on both homepage documents.
+for (const page of pages) {
+  const item = parsed.get(page.file);
+  if (!item) continue;
+  const sourceUrl = new URL(page.url);
+  for (const node of item.all.filter(n => n.tagName === 'a')) {
+    const href = attrs(node).href;
+    if (!href || /^(?:mailto:|tel:|javascript:|data:)/i.test(href)) continue;
+    let targetUrl;
+    try { targetUrl = new URL(href, sourceUrl); } catch { fail(page.file + ': malformed link ' + href); continue; }
+    if (targetUrl.origin !== base) continue;
+    const rel = decodeURIComponent(targetUrl.pathname).replace(/^\\//, '');
+    const candidates = targetUrl.pathname.endsWith('/')
+      ? [path.join(root, rel, 'index.html')]
+      : [path.join(root, rel), path.join(root, rel, 'index.html')];
+    const targetFile = candidates.find(candidate => fs.existsSync(candidate) && fs.statSync(candidate).isFile());
+    if (!targetFile) { fail(page.file + ': broken internal link ' + href); continue; }
+    if (targetUrl.hash && targetFile.endsWith('.html')) {
+      const targetDoc = parse(fs.readFileSync(targetFile, 'utf8'));
+      const ids = new Set(); walk(targetDoc, n => { const id = attrs(n).id; if (id) ids.add(id); });
+      if (!ids.has(decodeURIComponent(targetUrl.hash.slice(1)))) fail(page.file + ': missing anchor ' + href);
+    }
+  }
 }
 const robots = fs.readFileSync(path.join(root, 'robots.txt'), 'utf8');
 if (/^Sitemap:\s*https:\/\/alexandrughita\.eu\/sitemap\.xml/im.test(robots)) pass('robots.txt declares sitemap'); else fail('robots.txt sitemap declaration missing');
@@ -67,7 +94,7 @@ else {
   }
 }
 const redirect = (pathname, language, search = '', hash = '') => pathname === '/' && !/^ro(?:-|$)/i.test(language || '') ? '/en/' + search + hash : null;
-if (redirect('/', 'ro-RO') === null && redirect('/', 'en-US', '?ref=x', '#contact') === '/en/?ref=x#contact' && redirect('/en/', 'ro-RO') === null) pass('language-routing cases and query/hash preservation'); else fail('language-routing regression');
+if (redirect('/', 'ro') === null && redirect('/', 'ro-RO') === null && redirect('/', 'en-US', '?ref=x', '#contact') === '/en/?ref=x#contact' && redirect('/en/', 'ro-RO') === null) pass('language-routing cases, direct language URLs and query/hash preservation'); else fail('language-routing regression');
 if (process.argv.includes('--live')) {
   for (const url of [base + '/', base + '/en/', base + '/sitemap.xml']) {
     try { const response = await fetch(url); if (response.ok) pass('live HTTP ' + response.status + ' ' + url); else fail('live HTTP ' + response.status + ' ' + url); }
