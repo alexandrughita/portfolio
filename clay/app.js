@@ -48,11 +48,12 @@ const io=new IntersectionObserver(entries=>entries.forEach(e=>{if(e.isIntersecti
 }}),{threshold:.06})
 all('.reveal').forEach(el=>io.observe(el))
 let queued=false
+const blobs=all('.blob')
 function move(){
  queued=false
  cycleCompanion()
  if(reduce.matches)return
- all('.blob').forEach(el=>{let r=el.parentNode.getBoundingClientRect()
+ blobs.forEach(el=>{let r=el.parentNode.getBoundingClientRect()
  if(r.bottom>0&&r.top<innerHeight)el.style.translate='0 '+Math.max(-24,Math.min(24,Math.round((innerHeight/2-r.top-r.height/2)*.14)))+'px'})
 }
 addEventListener('scroll',()=>{if(!queued){queued=true;requestAnimationFrame(move)}},{passive:true})
@@ -91,7 +92,22 @@ Promise.all(all('.stage img').map(im=>im.decode())).then(()=>{ready=true;playbac
 
 // Both gestures share three clay poses but run on separate beats.
 const phoneScene=$('.phone-scene'),waveButton=$('#waveplay')
-const frames=['ai.webp','mid.webp','up.webp'].map(src=>{const img=new Image();img.src='/clay/'+src;return img})
+const frameSources=['ai.webp','mid.webp','up.webp']
+let frames=[],assetsRequested=false
+function loadAIAssets(){
+ if(assetsRequested)return
+ assetsRequested=true
+ frames=frameSources.map(src=>{const img=new Image();img.decoding='async';img.src='/clay/'+src;return img})
+ Promise.all(frames.map(im=>im.decode())).then(()=>{loaded=true;updateAI()}).catch(()=>updateAI())
+ const sheet=new Image()
+ sheet.decoding='async'
+ sheet.src='/clay/companions.webp'
+ sheet.decode().then(()=>{
+  if(!companion.isConnected)phoneScene.append(companion)
+  phoneScene.classList.add('with-crew')
+  figure.alt='Alex derulează pe telefon alături de '+examples[current].alt+'.'
+ }).catch(()=>{})
+}
 let stopAI=reduce.matches, aiTimer, aiVisible=false, loaded=false
 const gestures=[[0,0,0],[650,1,0],[760,2,0],[1100,1,0],[1230,0,0],
  [1690,0,1],[1830,0,2],[2110,0,1],[2230,0,0],[2410,0,1],[2530,0,2],
@@ -115,7 +131,12 @@ waveButton.onclick=()=>{stopAI=!stopAI;updateAI()}
 reduce.addEventListener('change',()=>{stopAI=reduce.matches;updateAI()})
 document.addEventListener('visibilitychange',updateAI)
 new IntersectionObserver(([e])=>{aiVisible=e.isIntersecting;updateAI()}).observe(phoneScene)
-Promise.all(frames.map(im=>im.decode())).then(()=>{loaded=true;updateAI()}).catch(()=>{updateAI()})
+const aiAssetObserver=new IntersectionObserver(([e])=>{
+ if(!e.isIntersecting)return
+ loadAIAssets()
+ aiAssetObserver.disconnect()
+},{rootMargin:'600px 0px'})
+aiAssetObserver.observe(phoneScene)
 
 // The copy and companion share a single scroll index, with no scroll capture.
 const companion=document.createElement('span')
@@ -174,13 +195,7 @@ function cycleCompanion(){
  if(newGesture)advanceExample(Math.sign(delta))
  scheduleExample()
 }
-const sheet=new Image()
-sheet.src=new URL('companions.webp',figure.src).href
-sheet.decode().then(()=>{
- phoneScene.append(companion)
- phoneScene.classList.add('with-crew')
- figure.alt='Alex derulează pe telefon alături de '+examples[current].alt+'.'
-}).catch(()=>{}) // Leave the original illustration if the sheet is unavailable.
+// Companion artwork is fetched lazily when the AI section approaches the viewport.
 
 // Each M in the original word artwork starts a separate pen stroke.
 async function readInk(word) {
@@ -233,19 +248,16 @@ if(!reduce.matches && CSS.supports('mask-image','url(x)')){
   for(const {target,isIntersecting} of entries){
    if(!isIntersecting)continue
    inkObserver.unobserve(target)
-   target.classList.remove('ink-ready')
-   if(!reduce.matches)drawInk(target,artwork.get(target))
-   artwork.delete(target)
+   const words=[...target.querySelectorAll('.ink')]
+   Promise.all(words.map(readInk)).then(parts=>{
+    target.classList.remove('ink-ready')
+    if(!reduce.matches && target.isConnected)drawInk(target,parts)
+   }).catch(()=>target.classList.remove('ink-ready'))
   }
- },{threshold:.12})
- const artwork=new WeakMap()
+ },{rootMargin:'120px 0px',threshold:.12})
  for(const heading of all('h1,h2')){
-  const words=[...heading.querySelectorAll('.ink')]
-  if(!words.length)continue
+  if(!heading.querySelector('.ink'))continue
   heading.classList.add('ink-ready')
-  Promise.all(words.map(readInk)).then(parts=>{
-   artwork.set(heading,parts)
-   inkObserver.observe(heading)
-  }).catch(()=>heading.classList.remove('ink-ready'))
+  inkObserver.observe(heading)
  }
 }
