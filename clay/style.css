@@ -294,3 +294,18 @@ html[lang="en"] h2 {
 .hero h1 .ink::before{
   display:block;
 }
+
+
+/* Romanian hero: keep the real type readable; animate the scribble as a
+   temporary gold stroke overlay instead of using hatch artwork as a font mask. */
+html[lang="ro"] .hero h1 .ink{
+  color:var(--ink);
+  -webkit-text-fill-color:currentColor;
+}
+html[lang="ro"] .hero h1 .ink::before{
+  display:none;
+}
+html[lang="ro"] .hero h1 .ink > svg{
+  color:var(--gold);
+  opacity:.72;
+}
