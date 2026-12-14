@@ -20,10 +20,10 @@ const appBytes = Buffer.byteLength(appJs);
 const cssBytes = Buffer.byteLength(css);
 if (appBytes <= 15000) pass('app.js stays within 15 KB source budget (' + appBytes + ' bytes)'); else fail('app.js exceeds 15 KB source budget (' + appBytes + ' bytes)');
 if (cssBytes <= 20000) pass('style.css stays within 20 KB source budget (' + cssBytes + ' bytes)'); else fail('style.css exceeds 20 KB source budget (' + cssBytes + ' bytes)');
-if (/function loadAIAssets\\s*\\(/.test(appJs) && /rootMargin:\\s*'600px 0px'/.test(appJs)) pass('below-the-fold AI animation assets are deferred until near viewport'); else fail('AI animation assets are not deferred');
-if (/rootMargin:\\s*'120px 0px'/.test(appJs) && /Promise\\.all\\(words\\.map\\(readInk\\)\\)/.test(appJs)) pass('decorative ink SVGs are fetched on approach, not all at startup'); else fail('decorative ink SVG fetches are not deferred');
-if (/const blobs=all\\('\\.blob'\\)/.test(appJs)) pass('scroll handler reuses cached blob nodes'); else fail('scroll handler does not cache blob nodes');
-if (/@media\\(max-width:830px\\)\\{body:after\\{display:none\\}\\}/.test(css)) pass('mobile avoids the full-screen SVG turbulence overlay'); else fail('mobile SVG turbulence overlay is still active');
+if (/function loadAIAssets\s*\(/.test(appJs) && /rootMargin:\s*'600px 0px'/.test(appJs)) pass('below-the-fold AI animation assets are deferred until near viewport'); else fail('AI animation assets are not deferred');
+if (/rootMargin:\s*'120px 0px'/.test(appJs) && /Promise\.all\(words\.map\(readInk\)\)/.test(appJs)) pass('decorative ink SVGs are fetched on approach, not all at startup'); else fail('decorative ink SVG fetches are not deferred');
+if (/const blobs=all\('\.blob'\)/.test(appJs)) pass('scroll handler reuses cached blob nodes'); else fail('scroll handler does not cache blob nodes');
+if (/@media\(max-width:830px\)\{body:after\{display:none\}\}/.test(css)) pass('mobile avoids the full-screen SVG turbulence overlay'); else fail('mobile SVG turbulence overlay is still active');
 
 for (const page of pages) {
   const full = path.join(root, page.file);
