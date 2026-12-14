@@ -6,7 +6,9 @@
     "node": ">=18"
   },
   "scripts": {
-    "seo:audit": "node scripts/seo-audit.mjs"
+    "seo:audit": "node scripts/seo-audit.mjs",
+    "test:pagespeed": "node scripts/test-pagespeed.mjs",
+    "test": "npm run test:pagespeed"
   },
   "devDependencies": {
     "parse5": "^7.2.1",

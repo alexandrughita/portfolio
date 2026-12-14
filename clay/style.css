@@ -279,3 +279,7 @@ html[lang="en"] h2 {
 .btn:active{transform:translateY(3px);box-shadow:1px 2px var(--ink)}
 .btn.black{box-shadow:4px 5px var(--gold)}.btn.black:hover{box-shadow:7px 8px var(--gold)}
 @media(prefers-reduced-motion:reduce){.btn{transition:none}}
+
+/* PageSpeed strategy selector */
+.audit-panel .audit-form select.audit-input{flex:0 0 145px;cursor:pointer}
+@media(max-width:700px){.audit-panel .audit-form select.audit-input{width:100%;flex:auto}}
