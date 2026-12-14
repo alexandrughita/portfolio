@@ -2,3 +2,5 @@ User-agent: *
 Allow: /
 Disallow: /wp-content/
 Disallow: /test/
+
+Sitemap: https://alexandrughita.eu/sitemap.xml
