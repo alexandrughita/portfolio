@@ -21,5 +21,7 @@ jobs:
           node-version: 22
       - name: Install audit dependencies
         run: npm install --no-audit --no-fund
+      - name: Check JavaScript syntax
+        run: node --check clay/app.js && node --check scripts/seo-audit.mjs
       - name: Run technical SEO audit
         run: npm run seo:audit
