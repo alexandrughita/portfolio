@@ -52,6 +52,8 @@ for (const page of pages) {
   if (canonical.length === 1 && canonical[0] === page.url) pass(page.file + ': canonical'); else fail(page.file + ': incorrect canonical');
   const hreflang = Object.fromEntries(all.filter(n => n.tagName === 'link' && attrs(n).hreflang).map(n => [attrs(n).hreflang, attrs(n).href]));
   if (hreflang.ro === base + '/' && hreflang.en === base + '/en/' && hreflang['x-default'] === base + '/') pass(page.file + ': reciprocal hreflang declarations'); else fail(page.file + ': hreflang set is incomplete or incorrect');
+  const animationControls = all.filter(n => n.tagName === 'button' && ['play','typeplay','waveplay'].includes(attrs(n).id));
+  if (animationControls.length === 3 && animationControls.every(n => Object.hasOwn(attrs(n), 'hidden'))) pass(page.file + ': visitor animation controls are hidden'); else fail(page.file + ': animation stop controls must be hidden from visitors');
   const h1 = all.filter(n => n.tagName === 'h1');
   if (h1.length === 1) pass(page.file + ': exactly one H1'); else fail(page.file + ': expected exactly one H1');
   const h1Text = h1[0] ? getText(h1[0]).replace(/\s+/g, ' ').trim() : '';
