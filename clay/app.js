@@ -40,7 +40,7 @@ document.addEventListener('click',e=>{
  if(a){const topic=a.dataset.topic||(isEnglish?'Web or AI project':'Proiect web sau AI')
  $('#email').href=$('#email').href.split('?')[0]+'?subject='+encodeURIComponent(topic)
  const whatsapp=$('.actions a[href^="https://wa.me"]')
- whatsapp.href=whatsapp.href.split('?')[0]+'?text='+encodeURIComponent(isEnglish?'Hi Alex! I’d like to discuss: '+topic+'.':'Ciao, Alex! Aș vrea să discutăm despre: '+topic+'.')}
+ whatsapp.href=whatsapp.href.split('?')[0]+'?text='+encodeURIComponent(isEnglish?'Hi Alex! I’d like to discuss: '+topic+'.':'Salut, Alex! Aș vrea să discutăm despre: '+topic+'.')}
 })
 const io=new IntersectionObserver(entries=>entries.forEach(e=>{if(e.isIntersecting){
  if(!reduce.matches)e.target.animate([{opacity:0,transform:'translateY(44px)'},{opacity:1,transform:'none'}],{duration:700,easing:'cubic-bezier(.16,1,.3,1)'})
