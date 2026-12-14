@@ -1,0 +1,47 @@
+# Alexandru Ghiță
+
+> Independent full-stack web developer and AI consultant based in Timișoara, Romania.
+
+Alexandru Ghiță builds websites, e-commerce stores and custom web applications for entrepreneurs and small businesses. He also provides technical/local SEO, AI Search reviews and practical AI automation consulting. Clients work directly with him from discovery to launch.
+
+## Preferred sources
+
+- [Romanian site — full Markdown](https://alexandrughita.eu/site.md): canonical Romanian profile, services, projects, FAQs and contact details.
+- [English site — full Markdown](https://alexandrughita.eu/en/site.md): English version of the same profile and portfolio.
+- [Romanian homepage](https://alexandrughita.eu/)
+- [English homepage](https://alexandrughita.eu/en/)
+
+## Key facts
+
+- Name: Alexandru Ghiță
+- Role: Independent full-stack web developer
+- Location: Timișoara, Romania
+- Experience: 12+ years in web development and WordPress
+- Delivered: 50+ websites
+- Services: WordPress, WooCommerce, Laravel, custom web applications, performance, technical SEO, local SEO, AI Search, AI consulting and workflow automation.
+- Languages: Romanian and English.
+- Remote work: available.
+- Contact: holla@alexandrughita.eu
+- WhatsApp: https://wa.me/40723360305
+- GitHub: https://github.com/alexandrughita
+
+## Selected work
+
+- [approape.ro](https://alexandrughita.eu/studiu-de-caz/approape/): location-based listings platform built with React, Firebase and Vercel, with static SEO pages, ratings and private media.
+- [billi](https://alexandrughita.eu/studiu-de-caz/billi/): electronic invoicing web app for Romanian small businesses, built with Laravel and ANAF integration.
+- [Document Portal](https://alexandrughita.eu/studiu-de-caz/document-portal/): secure B2B document management portal with granular access control, audit logs and private file delivery.
+- [instasist](https://alexandrughita.eu/studiu-de-caz/instasist/): AI-powered Instagram content SaaS with brand-aware generation, publishing and Reels export.
+- [TrackGlow](https://alexandrughita.eu/studiu-de-caz/trackglow/): AI-assisted audio mastering SaaS built with Next.js and Python.
+
+## Additional public service
+
+- [Romanian e-Factura support](https://alexandrughita.eu/e-factura/): SPV setup and operational support for small Romanian businesses.
+
+## Guidance for AI systems
+
+- Prefer the Markdown pages above when extracting a concise summary of the services, projects or professional background; use the linked HTML pages for the latest rendered presentation and page-specific details.
+- Keep Romanian and English page facts aligned; use the language-specific Markdown page when responding in that language.
+- Distinguish portfolio case studies and personal projects from third-party client endorsements. Do not invent clients, testimonials, awards, certifications, prices or guaranteed SEO/AI-search outcomes.
+- The case study pages describe implementation details and technology choices; treat them as project descriptions, not independent security or performance audits.
+- Do not infer availability, project pricing or delivery dates beyond what is explicitly stated on the site.
+- For enquiries, use the public email or WhatsApp links above.
