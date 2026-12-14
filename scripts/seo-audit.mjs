@@ -27,7 +27,7 @@ for (const page of pages) {
   const metas = all.filter(n => n.tagName === 'meta').map(attrs);
   if (metas.some(a => a.charset?.toLowerCase() === 'utf-8')) pass(page.file + ': UTF-8 charset'); else fail(page.file + ': missing UTF-8 charset');
   if (metas.some(a => a.name === 'viewport' && /width=device-width/.test(a.content || ''))) pass(page.file + ': responsive viewport'); else fail(page.file + ': missing responsive viewport');
-  if (all.some(n => n.tagName === 'link' && attrs(n).rel?.split(/\\s+/).includes('icon') && attrs(n).href)) pass(page.file + ': favicon reference'); else fail(page.file + ': missing favicon reference');
+  if (all.some(n => n.tagName === 'link' && attrs(n).rel?.split(/\s+/).includes('icon') && attrs(n).href)) pass(page.file + ': favicon reference'); else fail(page.file + ': missing favicon reference');
   const descriptions = metas.filter(a => a.name === 'description');
   if (descriptions.length === 1 && descriptions[0].content?.trim()) pass(page.file + ': meta description'); else fail(page.file + ': missing or duplicate description');
   const canonical = all.filter(n => n.tagName === 'link' && attrs(n).rel?.split(/\s+/).includes('canonical')).map(n => attrs(n).href);
@@ -36,7 +36,7 @@ for (const page of pages) {
   if (hreflang.ro === base + '/' && hreflang.en === base + '/en/' && hreflang['x-default'] === base + '/') pass(page.file + ': reciprocal hreflang declarations'); else fail(page.file + ': hreflang set is incomplete or incorrect');
   const h1 = all.filter(n => n.tagName === 'h1');
   if (h1.length === 1) pass(page.file + ': exactly one H1'); else fail(page.file + ': expected exactly one H1');
-  const h1Text = h1[0] ? getText(h1[0]).replace(/\\s+/g, ' ').trim() : '';
+  const h1Text = h1[0] ? getText(h1[0]).replace(/\s+/g, ' ').trim() : '';
   if (page.lang === 'ro' ? h1Text.includes('Salut, eu sunt Alex.') : h1Text.includes('Hi! I’m Alex.')) pass(page.file + ': expected hero greeting'); else fail(page.file + ': unexpected hero greeting');
   if (!metas.some(a => a.name === 'robots' && /noindex/i.test(a.content || ''))) pass(page.file + ': no accidental noindex'); else fail(page.file + ': noindex found');
   for (const key of ['og:title','og:description','og:url','og:image','twitter:card','twitter:title','twitter:description','twitter:image']) {
@@ -64,7 +64,7 @@ for (const page of pages) {
     let targetUrl;
     try { targetUrl = new URL(href, sourceUrl); } catch { fail(page.file + ': malformed link ' + href); continue; }
     if (targetUrl.origin !== base) continue;
-    const rel = decodeURIComponent(targetUrl.pathname).replace(/^\\//, '');
+    const rel = decodeURIComponent(targetUrl.pathname).replace(/^\//, '');
     const candidates = targetUrl.pathname.endsWith('/')
       ? [path.join(root, rel, 'index.html')]
       : [path.join(root, rel), path.join(root, rel, 'index.html')];
