@@ -43,7 +43,8 @@ document.addEventListener('click',e=>{
  whatsapp.href=whatsapp.href.split('?')[0]+'?text='+encodeURIComponent(isEnglish?'Hi Alex! I’d like to discuss: '+topic+'.':'Salut, Alex! Aș vrea să discutăm despre: '+topic+'.')}
 })
 const io=new IntersectionObserver(entries=>entries.forEach(e=>{if(e.isIntersecting){
- if(!reduce.matches)e.target.animate([{opacity:0,transform:'translateY(44px)'},{opacity:1,transform:'none'}],{duration:700,easing:'cubic-bezier(.16,1,.3,1)'})
+ const index=all('.reveal').indexOf(e.target), direction=index%2===0?-1:1
+ if(!reduce.matches)e.target.animate([{opacity:0,transform:`translateX(${direction*56}px)`},{opacity:1,transform:'translateX(0)'}],{duration:850,easing:'cubic-bezier(.16,1,.3,1)'})
  io.unobserve(e.target)
 }}),{threshold:.06})
 all('.reveal').forEach(el=>io.observe(el))
@@ -51,7 +52,6 @@ let queued=false
 const blobs=all('.blob')
 function move(){
  queued=false
- cycleCompanion()
  if(reduce.matches)return
  blobs.forEach(el=>{let r=el.parentNode.getBoundingClientRect()
  if(r.bottom>0&&r.top<innerHeight)el.style.translate='0 '+Math.max(-24,Math.min(24,Math.round((innerHeight/2-r.top-r.height/2)*.14)))+'px'})
