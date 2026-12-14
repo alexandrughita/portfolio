@@ -1,3 +1,15 @@
+const auditTeaser = document.querySelector('#test .audit-teaser');
+if (auditTeaser) {
+  const panel = document.getElementById('auditPanel');
+  const toggleAudit = () => {
+    const expanded = auditTeaser.getAttribute('aria-expanded') === 'true';
+    auditTeaser.setAttribute('aria-expanded', String(!expanded));
+    panel.hidden = expanded;
+    if (!expanded) requestAnimationFrame(() => document.getElementById('test').scrollIntoView({behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start'}));
+  };
+  auditTeaser.addEventListener('click', toggleAudit);
+  auditTeaser.addEventListener('keydown', event => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); toggleAudit(); } });
+}
 const isEnglish = document.documentElement.lang === 'en';
     const AUDIT_MAP = {
       'render-blocking-resources': {
