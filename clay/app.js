@@ -1,4 +1,5 @@
 const $=s=>document.querySelector(s), all=s=>[...document.querySelectorAll(s)]
+const isEnglish=document.documentElement.lang==='en'
 const examples=[
  {role:'guard',alt:'un câine robot de pază',title:'Cine are acces la date?',
   text:'Înainte să conectăm AI-ul la documentele firmei, stabilim ce poate citi și ce rămâne privat. Testăm accesul cu date fictive și cerem aprobarea ta înainte de trimiterea ofertelor.'},
@@ -27,10 +28,10 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')toggle(false)})
 document.addEventListener('click',e=>{
  if(!menu.contains(e.target))toggle(false)
  const a=e.target.closest('a[href="#contact"]')
- if(a){const topic=a.dataset.topic||'Proiect web sau AI'
+ if(a){const topic=a.dataset.topic||(isEnglish?'Web or AI project':'Proiect web sau AI')
  $('#email').href=$('#email').href.split('?')[0]+'?subject='+encodeURIComponent(topic)
  const whatsapp=$('.actions a[href^="https://wa.me"]')
- whatsapp.href=whatsapp.href.split('?')[0]+'?text='+encodeURIComponent('Ciao, Alex! Aș vrea să discutăm despre: '+topic+'.')}
+ whatsapp.href=whatsapp.href.split('?')[0]+'?text='+encodeURIComponent(isEnglish?'Hi Alex! I’d like to discuss: '+topic+'.':'Ciao, Alex! Aș vrea să discutăm despre: '+topic+'.')}
 })
 const io=new IntersectionObserver(entries=>entries.forEach(e=>{if(e.isIntersecting){
  if(!reduce.matches)e.target.animate([{opacity:0,transform:'translateY(44px)'},{opacity:1,transform:'none'}],{duration:700,easing:'cubic-bezier(.16,1,.3,1)'})
@@ -57,7 +58,7 @@ function step(index){
  clock=setTimeout(()=>step(index+1),beats[index+1][0]-time)
 }
 function label(player,stop){
- player.title=stop?'Pornește animația':'Oprește animația'
+ player.title=stop?(isEnglish?'Play animation':'Pornește animația'):(isEnglish?'Pause animation':'Oprește animația')
  player.setAttribute('aria-label',player.title)
  player.querySelector('path').setAttribute('d',stop?'M5 3L17 10L5 17Z':'M5 3h3v14H5zM12 3h3v14h-3z')
 }
