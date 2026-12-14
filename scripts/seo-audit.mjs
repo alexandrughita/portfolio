@@ -14,6 +14,16 @@ const walk = (node, fn) => { fn(node); for (const child of node.childNodes || []
 const attrs = node => Object.fromEntries((node.attrs || []).map(a => [a.name, a.value]));
 const getText = node => (node.childNodes || []).map(n => n.nodeName === '#text' ? n.value : n.tagName === 'br' ? ' ' : getText(n)).join('');
 const parsed = new Map();
+const appJs = fs.readFileSync(path.join(root, 'clay/app.js'), 'utf8');
+const css = fs.readFileSync(path.join(root, 'clay/style.css'), 'utf8');
+const appBytes = Buffer.byteLength(appJs);
+const cssBytes = Buffer.byteLength(css);
+if (appBytes <= 15000) pass('app.js stays within 15 KB source budget (' + appBytes + ' bytes)'); else fail('app.js exceeds 15 KB source budget (' + appBytes + ' bytes)');
+if (cssBytes <= 20000) pass('style.css stays within 20 KB source budget (' + cssBytes + ' bytes)'); else fail('style.css exceeds 20 KB source budget (' + cssBytes + ' bytes)');
+if (/function loadAIAssets\\s*\\(/.test(appJs) && /rootMargin:\\s*'600px 0px'/.test(appJs)) pass('below-the-fold AI animation assets are deferred until near viewport'); else fail('AI animation assets are not deferred');
+if (/rootMargin:\\s*'120px 0px'/.test(appJs) && /Promise\\.all\\(words\\.map\\(readInk\\)\\)/.test(appJs)) pass('decorative ink SVGs are fetched on approach, not all at startup'); else fail('decorative ink SVG fetches are not deferred');
+if (/const blobs=all\\('\\.blob'\\)/.test(appJs)) pass('scroll handler reuses cached blob nodes'); else fail('scroll handler does not cache blob nodes');
+if (/@media\\(max-width:830px\\)\\{body:after\\{display:none\\}\\}/.test(css)) pass('mobile avoids the full-screen SVG turbulence overlay'); else fail('mobile SVG turbulence overlay is still active');
 
 for (const page of pages) {
   const full = path.join(root, page.file);
@@ -28,6 +38,14 @@ for (const page of pages) {
   if (metas.some(a => a.charset?.toLowerCase() === 'utf-8')) pass(page.file + ': UTF-8 charset'); else fail(page.file + ': missing UTF-8 charset');
   if (metas.some(a => a.name === 'viewport' && /width=device-width/.test(a.content || ''))) pass(page.file + ': responsive viewport'); else fail(page.file + ': missing responsive viewport');
   if (all.some(n => n.tagName === 'link' && attrs(n).rel?.split(/\s+/).includes('icon') && attrs(n).href)) pass(page.file + ': favicon reference'); else fail(page.file + ': missing favicon reference');
+  const heroPreload = all.filter(n => n.tagName === 'link' && attrs(n).rel === 'preload' && attrs(n).as === 'image' && attrs(n).href === (page.lang === 'ro' ? 'clay/retro.webp' : '/clay/retro.webp'));
+  if (heroPreload.length === 1 && attrs(heroPreload[0]).fetchpriority === 'high') pass(page.file + ': high-priority hero image preload'); else fail(page.file + ': missing or incorrect hero image preload');
+  const heroImage = all.find(n => n.tagName === 'img' && attrs(n).src === (page.lang === 'ro' ? 'clay/retro.webp' : '/clay/retro.webp'));
+  if (heroImage && attrs(heroImage).fetchpriority === 'high' && attrs(heroImage).loading !== 'lazy') pass(page.file + ': LCP image is not lazy-loaded'); else fail(page.file + ': LCP image priority is incorrect');
+  const aiImage = all.find(n => n.tagName === 'img' && attrs(n).src === (page.lang === 'ro' ? 'clay/ai.webp' : '/clay/ai.webp'));
+  if (aiImage && attrs(aiImage).loading === 'lazy' && attrs(aiImage).decoding === 'async') pass(page.file + ': below-the-fold AI image is lazy-loaded'); else fail(page.file + ': below-the-fold AI image is not lazy-loaded');
+  const appScript = all.find(n => n.tagName === 'script' && attrs(n).src === (page.lang === 'ro' ? 'clay/app.js' : '/clay/app.js'));
+  if (appScript && attrs(appScript).defer !== undefined) pass(page.file + ': app JavaScript is deferred'); else fail(page.file + ': app JavaScript blocks HTML parsing');
   const descriptions = metas.filter(a => a.name === 'description');
   if (descriptions.length === 1 && descriptions[0].content?.trim()) pass(page.file + ': meta description'); else fail(page.file + ': missing or duplicate description');
   const canonical = all.filter(n => n.tagName === 'link' && attrs(n).rel?.split(/\s+/).includes('canonical')).map(n => attrs(n).href);
