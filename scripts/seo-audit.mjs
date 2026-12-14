@@ -56,9 +56,9 @@ for (const page of pages) {
   if (h1.length === 1) pass(page.file + ': exactly one H1'); else fail(page.file + ': expected exactly one H1');
   const h1Text = h1[0] ? getText(h1[0]).replace(/\s+/g, ' ').trim() : '';
   if (page.lang === 'ro' ? h1Text.includes('Salut! eu sunt Alex.') : h1Text.includes("Hi, I'm Alex.")) pass(page.file + ': expected hero greeting'); else fail(page.file + ': unexpected hero greeting');
-  const heroInk = h1[0] ? all.filter(n => n.tagName === 'span' && n.attrs?.some(a => a.name === 'class' && a.value.split(/\\s+/).includes('ink')) && n.attrs?.some(a => a.name === 'style' && a.value.includes('hero-' + page.lang))) : [];
+  const heroInk = h1[0] ? all.filter(n => n.tagName === 'span' && n.attrs?.some(a => a.name === 'class' && a.value.split(/\s+/).includes('ink')) && n.attrs?.some(a => a.name === 'style' && a.value.includes('hero-' + page.lang))) : [];
   if (heroInk.length === 3) pass(page.file + ': three language-specific animated hero ink assets'); else fail(page.file + ': missing language-specific hero ink assets');
-  if (h1[0] && !all.some(n => n.tagName === 'path' && (attrs(n).class || '').split(/\\s+/).includes('scribble-trace'))) pass(page.file + ': yellow hero underline is static'); else fail(page.file + ': animated underline trace must not be present');
+  if (h1[0] && !all.some(n => n.tagName === 'path' && (attrs(n).class || '').split(/\s+/).includes('scribble-trace'))) pass(page.file + ': yellow hero underline is static'); else fail(page.file + ': animated underline trace must not be present');
   if (!metas.some(a => a.name === 'robots' && /noindex/i.test(a.content || ''))) pass(page.file + ': no accidental noindex'); else fail(page.file + ': noindex found');
   for (const key of ['og:title','og:description','og:url','og:image','twitter:card','twitter:title','twitter:description','twitter:image']) {
     if (metas.some(a => (a.property === key || a.name === key) && a.content?.trim())) pass(page.file + ': ' + key); else fail(page.file + ': missing ' + key);
