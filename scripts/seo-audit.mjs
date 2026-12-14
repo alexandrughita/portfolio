@@ -12,7 +12,7 @@ const pass = label => console.log('✓ ' + label);
 const fail = label => { failures++; console.error('✗ ' + label); };
 const walk = (node, fn) => { fn(node); for (const child of node.childNodes || []) walk(child, fn); if (node.content) walk(node.content, fn); };
 const attrs = node => Object.fromEntries((node.attrs || []).map(a => [a.name, a.value]));
-const getText = node => (node.childNodes || []).map(n => n.nodeName === '#text' ? n.value : getText(n)).join('');
+const getText = node => (node.childNodes || []).map(n => n.nodeName === '#text' ? n.value : n.tagName === 'br' ? ' ' : getText(n)).join('');
 const parsed = new Map();
 
 for (const page of pages) {
@@ -25,6 +25,9 @@ for (const page of pages) {
   const titles = all.filter(n => n.tagName === 'title').map(getText);
   if (titles.length === 1 && titles[0].trim()) pass(page.file + ': one descriptive title'); else fail(page.file + ': missing or duplicate title');
   const metas = all.filter(n => n.tagName === 'meta').map(attrs);
+  if (metas.some(a => a.charset?.toLowerCase() === 'utf-8')) pass(page.file + ': UTF-8 charset'); else fail(page.file + ': missing UTF-8 charset');
+  if (metas.some(a => a.name === 'viewport' && /width=device-width/.test(a.content || ''))) pass(page.file + ': responsive viewport'); else fail(page.file + ': missing responsive viewport');
+  if (all.some(n => n.tagName === 'link' && attrs(n).rel?.split(/\\s+/).includes('icon') && attrs(n).href)) pass(page.file + ': favicon reference'); else fail(page.file + ': missing favicon reference');
   const descriptions = metas.filter(a => a.name === 'description');
   if (descriptions.length === 1 && descriptions[0].content?.trim()) pass(page.file + ': meta description'); else fail(page.file + ': missing or duplicate description');
   const canonical = all.filter(n => n.tagName === 'link' && attrs(n).rel?.split(/\s+/).includes('canonical')).map(n => attrs(n).href);
