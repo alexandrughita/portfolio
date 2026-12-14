@@ -43,7 +43,7 @@ for (const page of pages) {
     if (metas.some(a => (a.property === key || a.name === key) && a.content?.trim())) pass(page.file + ': ' + key); else fail(page.file + ': missing ' + key);
   }
   const jsonld = all.filter(n => n.tagName === 'script' && attrs(n).type === 'application/ld+json');
-  if (!jsonld.length) fail(page.file + ': JSON-LD missing');
+  if (jsonld.length !== 1) fail(page.file + ': expected one consolidated JSON-LD graph'); else pass(page.file + ': one consolidated JSON-LD graph');
   for (const block of jsonld) { try { JSON.parse(getText(block)); pass(page.file + ': valid JSON-LD'); } catch { fail(page.file + ': invalid JSON-LD'); } }
 }
 const ro = parsed.get('index.html'), en = parsed.get('en/index.html');
