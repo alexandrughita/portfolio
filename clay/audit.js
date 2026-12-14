@@ -4,8 +4,21 @@ if (auditTeaser) {
   const toggleAudit = () => {
     const expanded = auditTeaser.getAttribute('aria-expanded') === 'true';
     auditTeaser.setAttribute('aria-expanded', String(!expanded));
-    panel.hidden = expanded;
-    if (!expanded) requestAnimationFrame(() => document.getElementById('test').scrollIntoView({behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start'}));
+    if (!expanded) {
+      panel.hidden = false;
+      panel.style.height = '0px';
+      panel.style.overflow = 'hidden';
+      requestAnimationFrame(() => {
+        panel.style.height = panel.scrollHeight + 'px';
+        document.getElementById('test').scrollIntoView({behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start'});
+      });
+      panel.addEventListener('transitionend', () => { if (auditTeaser.getAttribute('aria-expanded') === 'true') { panel.style.height = 'auto'; panel.style.overflow = 'visible'; } }, {once:true});
+    } else {
+      panel.style.height = panel.scrollHeight + 'px';
+      panel.style.overflow = 'hidden';
+      requestAnimationFrame(() => { panel.style.height = '0px'; });
+      panel.addEventListener('transitionend', () => { if (auditTeaser.getAttribute('aria-expanded') === 'false') panel.hidden = true; }, {once:true});
+    }
   };
   auditTeaser.addEventListener('click', toggleAudit);
   auditTeaser.addEventListener('keydown', event => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); toggleAudit(); } });
