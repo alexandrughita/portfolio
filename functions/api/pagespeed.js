@@ -50,10 +50,10 @@ export async function onRequestPost({ request, env }) {
     if (upstream.status === 429 || /quota|rate.?limit/i.test(googleMessage)) {
       return json({ code: 'QUOTA_EXCEEDED', message: 'Google PageSpeed request quota exceeded.' }, 429);
     }
-    if (upstream.status === 400 && /FAILED_DOCUMENT_REQUEST|NOT_HTML|PAGE_UNREACHABLE|DNS/i.test(googleMessage + ' ' + googleStatus)) {
+    if (upstream.status === 400 && /FAILED_DOCUMENT_REQUEST|NOT_HTML|PAGE_UNREACHABLE|DNS|failed to load|lighthouse/i.test(googleMessage + ' ' + googleStatus)) {
       return json({ code: 'WEBSITE_UNREACHABLE', message: 'Google Lighthouse could not load the target website.' }, 422);
     }
-    if (upstream.status === 400 && /API_KEY_INVALID|keyInvalid/i.test(googleMessage + ' ' + googleStatus) || upstream.status === 403 && /API_KEY_INVALID|keyInvalid|API has not been used|accessNotConfigured/i.test(googleMessage + ' ' + googleStatus)) {
+    if (upstream.status === 400 && /API_KEY_INVALID|keyInvalid/i.test(googleMessage + ' ' + googleStatus) || upstream.status === 403 && /API_KEY_INVALID|keyInvalid|API key not valid|requests from this referer|API_KEY_SERVICE_BLOCKED|API has not been used|accessNotConfigured/i.test(googleMessage + ' ' + googleStatus)) {
       return json({ code: 'API_KEY_INVALID', message: 'Google PageSpeed API key is invalid or not enabled.' }, 503);
     }
     if (upstream.status >= 500) return json({ code: 'GOOGLE_UNAVAILABLE', message: 'Google PageSpeed is temporarily unavailable.' }, 502);
