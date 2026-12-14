@@ -1,5 +1,15 @@
 const $=s=>document.querySelector(s), all=s=>[...document.querySelectorAll(s)]
-const examples=[
+const isEnglish=document.documentElement.lang==='en'
+const examples=isEnglish?[
+ {role:'guard',alt:'a robotic guard dog',title:'Who can access your data?',
+  text:'Before connecting AI to company documents, we define what it can read and what stays private. We test permissions with sample data and ask for your approval before any quote is sent.'},
+ {role:'math',alt:'a robot with glasses and a calculator board',title:'From email to quote',
+  text:'A customer asks for a price. The assistant extracts quantities from the email and calculates the total using your price list. You receive the draft on your phone, check the numbers and decide whether to send it.'},
+ {role:'support',alt:'a robot wearing a headset and microphone',title:'A helpful website assistant',
+  text:'A visitor asks when an order can be delivered. The assistant checks your delivery policy and replies instantly. If a person needs to step in, it sends your team a summary of the request.'},
+ {role:'detective',alt:'a detective robot with a magnifying glass',title:'Where did that answer come from?',
+  text:'Your website says returns are accepted within 14 days, while an internal guide says 30. The assistant shows you both sources and asks for confirmation before replying to the customer.'}
+]:[
  {role:'guard',alt:'un câine robot de pază',title:'Cine are acces la date?',
   text:'Înainte să conectăm AI-ul la documentele firmei, stabilim ce poate citi și ce rămâne privat. Testăm accesul cu date fictive și cerem aprobarea ta înainte de trimiterea ofertelor.'},
  {role:'math',alt:'un robot cu ochelari și o tablă de calcul',title:'Din e-mail în ofertă',
@@ -9,7 +19,7 @@ const examples=[
  {role:'detective',alt:'un robot detectiv cu lupă',title:'De unde vine răspunsul?',
   text:'Pe site apar 14 zile pentru retur, iar în ghidul intern apar 30. Asistentul îți arată ambele surse și cere o confirmare înainte să îi răspundă clientului.'}
 ]
-$('.tape div').innerHTML=('<span>'+['Web design','Consultanță AI','E-commerce','SEO','Automatizări','WordPress','AI Search','Securitate'].map(x=>'<b>'+x+'</b>').join('')+'</span>').repeat(3)
+$('.tape div').innerHTML=('<span>'+ (isEnglish?['Web design','AI consulting','E-commerce','SEO','Automation','WordPress','AI search','Security']:['Web design','Consultanță AI','E-commerce','SEO','Automatizări','WordPress','AI Search','Securitate']).map(x=>'<b>'+x+'</b>').join('')+'</span>').repeat(3)
 
 all('#list details').forEach((d,i)=>{
  d.ontoggle=()=>{if(!d.open)return
@@ -27,10 +37,10 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')toggle(false)})
 document.addEventListener('click',e=>{
  if(!menu.contains(e.target))toggle(false)
  const a=e.target.closest('a[href="#contact"]')
- if(a){const topic=a.dataset.topic||'Proiect web sau AI'
+ if(a){const topic=a.dataset.topic||(isEnglish?'Web or AI project':'Proiect web sau AI')
  $('#email').href=$('#email').href.split('?')[0]+'?subject='+encodeURIComponent(topic)
  const whatsapp=$('.actions a[href^="https://wa.me"]')
- whatsapp.href=whatsapp.href.split('?')[0]+'?text='+encodeURIComponent('Ciao, Alex! Aș vrea să discutăm despre: '+topic+'.')}
+ whatsapp.href=whatsapp.href.split('?')[0]+'?text='+encodeURIComponent(isEnglish?'Hi Alex! I’d like to discuss: '+topic+'.':'Ciao, Alex! Aș vrea să discutăm despre: '+topic+'.')}
 })
 const io=new IntersectionObserver(entries=>entries.forEach(e=>{if(e.isIntersecting){
  if(!reduce.matches)e.target.animate([{opacity:0,transform:'translateY(44px)'},{opacity:1,transform:'none'}],{duration:700,easing:'cubic-bezier(.16,1,.3,1)'})
@@ -57,7 +67,7 @@ function step(index){
  clock=setTimeout(()=>step(index+1),beats[index+1][0]-time)
 }
 function label(player,stop){
- player.title=stop?'Pornește animația':'Oprește animația'
+ player.title=stop?(isEnglish?'Play animation':'Pornește animația'):(isEnglish?'Pause animation':'Oprește animația')
  player.setAttribute('aria-label',player.title)
  player.querySelector('path').setAttribute('d',stop?'M5 3L17 10L5 17Z':'M5 3h3v14H5zM12 3h3v14h-3z')
 }
@@ -81,7 +91,7 @@ Promise.all(all('.stage img').map(im=>im.decode())).then(()=>{ready=true;playbac
 
 // Both gestures share three clay poses but run on separate beats.
 const phoneScene=$('.phone-scene'),waveButton=$('#waveplay')
-const frames=['ai.webp','mid.webp','up.webp'].map(src=>{const img=new Image();img.src='clay/'+src;return img})
+const frames=['ai.webp','mid.webp','up.webp'].map(src=>{const img=new Image();img.src='/clay/'+src;return img})
 let stopAI=reduce.matches, aiTimer, aiVisible=false, loaded=false
 const gestures=[[0,0,0],[650,1,0],[760,2,0],[1100,1,0],[1230,0,0],
  [1690,0,1],[1830,0,2],[2110,0,1],[2230,0,0],[2410,0,1],[2530,0,2],

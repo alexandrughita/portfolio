@@ -245,3 +245,11 @@ footer h2{font-size:min(8.7vw,130px)}
  #example{margin:22px 0}
  #example p{margin-top:12px}
 }
+
+
+/* Brand wordmark and language switch */
+.brand{white-space:nowrap;letter-spacing:-.065em}
+.brand span{margin-left:.12em}
+.language-switch{font-size:.78rem;font-weight:800;letter-spacing:.08em;text-decoration:none;border:1px solid currentColor;border-radius:999px;padding:7px 10px;line-height:1;white-space:nowrap}
+header{gap:clamp(12px,2vw,28px)}
+@media(max-width:830px){header{gap:12px}.language-switch{margin-left:auto}header .btn{margin-left:0}}
