@@ -229,9 +229,9 @@ const auditEnglish = document.documentElement.lang === 'en';
     }
 
     // ── Render ────────────────────────────────────────────
-    function renderResults(data, url) {
-      const cats = data.lighthouseResult.categories;
-      const audits = data.lighthouseResult.audits;
+    function renderResults(data, url, strategy) {
+      const cats = data.lighthouseResult?.categories || {};
+      const audits = data.lighthouseResult?.audits || {};
 
       // Scores
       const scoreMap = [
@@ -243,6 +243,7 @@ const auditEnglish = document.documentElement.lang === 'en';
       let scoresHtml = '';
       for (const [key, label] of scoreMap) {
         if (!cats[key]) continue;
+        if (typeof cats[key]?.score !== 'number') continue;
         const s = Math.round(cats[key].score * 100);
         const c = scoreColor(s);
         scoresHtml += `
@@ -334,7 +335,7 @@ const auditEnglish = document.documentElement.lang === 'en';
 
       // URL label
       try {
-        document.getElementById('resultUrl').textContent = new URL(url).hostname;
+        document.getElementById('resultUrl').textContent = new URL(url).hostname + (strategy ? ` · ${strategy}` : '');
       } catch { document.getElementById('resultUrl').textContent = url; }
 
       // CTA
@@ -368,51 +369,70 @@ const auditEnglish = document.documentElement.lang === 'en';
     }
 
     // ── Submit ────────────────────────────────────────────
-    document.getElementById('auditForm').addEventListener('submit', async (e) => {
+    const auditForm = document.getElementById('auditForm');
+    auditForm.addEventListener('submit', async (e) => {
       e.preventDefault();
       const url = normalizeUrl(document.getElementById('urlInput').value);
+      const strategy = document.getElementById('auditStrategy')?.value || 'mobile';
+      const errorTitle = document.getElementById('errorTitle');
+      const errorMsg = document.getElementById('errorMsg');
 
       if (!url) {
         document.getElementById('auditError').classList.add('active');
-        document.getElementById('errorTitle').textContent = auditEnglish ? 'Invalid URL' : 'URL invalid';
-        document.getElementById('errorMsg').textContent = auditEnglish ? 'Enter a valid URL, e.g. https://your-website.com' : 'Introdu un URL valid, ex: https://site-ul-tau.ro';
+        errorTitle.textContent = auditEnglish ? 'Invalid URL' : 'URL invalid';
+        errorMsg.textContent = auditEnglish ? 'Enter a valid public website URL.' : 'Introdu un URL public valid, de exemplu https://site.ro.';
         return;
       }
 
       document.getElementById('auditHero').style.display = 'none';
       document.getElementById('auditError').classList.remove('active');
       document.getElementById('auditResults').classList.remove('active');
+      document.getElementById('auditCta').style.display = 'none';
       startLoading(url);
-
-      const apiUrl = `https://www.googleapis.com/pagespeedonline/v5/runPagespeed?url=${encodeURIComponent(url)}&strategy=mobile&category=performance&category=seo&category=accessibility&category=best-practices&key=AIzaSyADr9EduMQpWa7hvWzZ1mNw-Eyur1CTNwU`;
+      const controller = new AbortController();
+      const timeout = setTimeout(() => controller.abort(), 90000);
 
       try {
-        const res = await fetch(apiUrl);
-        stopLoading();
-        if (!res.ok) {
-          const err = await res.json().catch(() => ({}));
-          throw new Error(err?.error?.message || `HTTP ${res.status}`);
+        const response = await fetch('/api/pagespeed', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ url, strategy }),
+          signal: controller.signal
+        });
+        const payload = await response.json().catch(() => ({}));
+        if (!response.ok) {
+          const error = new Error(payload.message || 'AUDIT_FAILED');
+          error.code = payload.code || 'AUDIT_FAILED';
+          error.status = response.status;
+          throw error;
         }
-        const data = await res.json();
-        if (!data.lighthouseResult) throw new Error('invalid');
-        renderResults(data, url);
-      } catch (err) {
-        stopLoading();
+        if (!payload.lighthouseResult?.categories) {
+          const error = new Error('Unexpected PageSpeed response');
+          error.code = 'INVALID_RESPONSE';
+          throw error;
+        }
+        renderResults(payload, url, strategy === 'desktop' ? (auditEnglish ? 'Desktop' : 'Desktop') : (auditEnglish ? 'Mobile' : 'Mobil'));
+      } catch (error) {
+        console.error('[PageSpeed audit]', { code: error.code || error.name, status: error.status, message: error.message });
         document.getElementById('auditHero').style.display = '';
         document.getElementById('auditError').classList.add('active');
-        if (err.message?.includes('NOT_HTML')) {
-          document.getElementById('errorTitle').textContent = auditEnglish ? 'This URL does not point to a web page' : 'URL-ul nu duce la o pagină web';
-          document.getElementById('errorMsg').textContent = auditEnglish ? 'Make sure the URL points to a website, not a file or API.' : 'Asigură-te că URL-ul duce la un site, nu la un fișier sau API.';
-        } else if (err.message?.includes('429') || err.message?.includes('quota')) {
-          document.getElementById('errorTitle').textContent = auditEnglish ? 'Too many requests' : 'Prea multe cereri';
-          document.getElementById('errorMsg').textContent = auditEnglish ? 'Please try again in a few minutes.' : 'Încearcă din nou în câteva minute.';
-        } else if (err.message?.includes('FAILED')) {
-          document.getElementById('errorTitle').textContent = auditEnglish ? 'The website could not be reached' : 'Site-ul nu a putut fi accesat';
-          document.getElementById('errorMsg').textContent = auditEnglish ? 'Check that the website is online and try again.' : 'Verifică că site-ul funcționează și încearcă din nou.';
-        } else {
-          document.getElementById('errorTitle').textContent = auditEnglish ? 'We could not analyse this website' : 'Nu am putut analiza site-ul';
-          document.getElementById('errorMsg').textContent = auditEnglish ? 'Check the URL (e.g. https://your-website.com) and try again.' : 'Verifică URL-ul (ex: https://site-ul-tau.ro) și încearcă din nou.';
-        }
+        const messages = {
+          INVALID_URL: [auditEnglish ? 'Invalid website URL' : 'URL invalid', auditEnglish ? 'Enter a valid public HTTP or HTTPS website.' : 'Introdu un site public cu adresă HTTP sau HTTPS.'],
+          WEBSITE_UNREACHABLE: [auditEnglish ? 'Website could not be reached' : 'Site-ul nu poate fi accesat', auditEnglish ? 'Check that the website is online and allows Google Lighthouse to access it.' : 'Verifică dacă site-ul este online și permite accesul Google Lighthouse.'],
+          API_KEY_MISSING: [auditEnglish ? 'Audit temporarily unavailable' : 'Audit indisponibil momentan', auditEnglish ? 'The PageSpeed service is not configured. Please try again later.' : 'Serviciul PageSpeed nu este configurat. Încearcă din nou mai târziu.'],
+          API_KEY_INVALID: [auditEnglish ? 'PageSpeed configuration error' : 'Eroare de configurare PageSpeed', auditEnglish ? 'The Google API key is invalid or restricted incorrectly.' : 'Cheia Google API este invalidă sau are restricții incorecte.'],
+          QUOTA_EXCEEDED: [auditEnglish ? 'PageSpeed request limit reached' : 'Limita de cereri PageSpeed a fost atinsă', auditEnglish ? 'Please wait a few minutes and retry.' : 'Așteaptă câteva minute și încearcă din nou.'],
+          GOOGLE_UNAVAILABLE: [auditEnglish ? 'Google PageSpeed is temporarily unavailable' : 'Google PageSpeed este indisponibil momentan', auditEnglish ? 'Please retry shortly.' : 'Încearcă din nou în câteva momente.'],
+          TIMEOUT: [auditEnglish ? 'The audit took too long' : 'Analiza a durat prea mult', auditEnglish ? 'The request timed out. Please retry.' : 'Cererea a expirat. Încearcă din nou.'],
+          INVALID_RESPONSE: [auditEnglish ? 'Unexpected audit response' : 'Răspuns neașteptat de la audit', auditEnglish ? 'Google returned incomplete results. Please retry.' : 'Google a returnat rezultate incomplete. Încearcă din nou.']
+        };
+        const key = error.name === 'AbortError' ? 'TIMEOUT' : (error.code || 'GOOGLE_UNAVAILABLE');
+        const copy = messages[key] || [auditEnglish ? 'Could not analyse this website' : 'Nu am putut analiza site-ul', auditEnglish ? 'Please check the URL and retry.' : 'Verifică URL-ul și încearcă din nou.'];
+        errorTitle.textContent = copy[0];
+        errorMsg.textContent = copy[1];
+      } finally {
+        clearTimeout(timeout);
+        stopLoading();
       }
     });
   
