@@ -149,9 +149,9 @@
   ]
 }
 </script>
-</head>
+<link rel="preload" href="/clay/audit.js" as="script"><style id="audit-inline-style">.audit{display:block;scroll-margin-top:28px}.audit-teaser{display:flex;align-items:center;justify-content:space-between;gap:24px;cursor:pointer}.audit-teaser p{margin-top:8px}.audit-panel{margin-top:28px;border-top:1px solid #17161444;padding-top:28px}.audit-panel[hidden]{display:none}.audit-panel .audit-hero{text-align:left;padding:24px 0 34px;border:0}.audit-panel .audit-hero h1{font-size:clamp(2.4rem,5vw,4.2rem);line-height:1.04;white-space:normal;margin:18px 0}.audit-panel .audit-hero>div>p{max-width:620px;margin:0 0 24px}.audit-panel .audit-badges{justify-content:flex-start;margin-bottom:16px}.audit-panel .badge{display:inline-flex;padding:6px 12px;border:1px solid #17161433;border-radius:30px;font-size:.8rem}.audit-panel .audit-form{display:flex;gap:12px;max-width:650px;margin:24px 0 12px}.audit-panel .audit-input{flex:1;min-width:0;padding:16px 18px;border:2px solid #171614;border-radius:14px;background:#fff;font:inherit}.audit-panel .audit-loading,.audit-panel .audit-error,.audit-panel .audit-results{display:none;padding:28px 0}.audit-panel .audit-loading.active,.audit-panel .audit-error.active,.audit-panel .audit-results.active{display:block}.audit-panel .scores-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:24px 0}.audit-panel .score-card,.audit-panel .audit-card,.audit-panel .audit-all-good{border:1px solid #17161433;border-radius:16px;padding:20px;background:#fff}.audit-panel .score-card{text-align:center}.audit-panel .score-circle-wrap{position:relative;width:76px;height:76px;margin:0 auto 10px}.audit-panel .score-svg{width:76px;height:76px;transform:rotate(-90deg)}.audit-panel .score-track,.audit-panel .score-fill{fill:none;stroke-width:3}.audit-panel .score-track{stroke:#ddd}.audit-panel .score-value{position:absolute;inset:0;display:grid;place-items:center;font-size:1.3rem;font-weight:700}.audit-panel .score-label{font-size:.75rem;font-weight:700;text-transform:uppercase}.audit-panel .issues-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.audit-panel .audit-card h3{font-size:1.2rem;margin:8px 0}.audit-panel .audit-card p{font-size:.95rem;margin:8px 0}.audit-panel .audit-card.high{border-left:4px solid #ef4444}.audit-panel .audit-card.medium{border-left:4px solid #ffbf16}.audit-panel .audit-cta-box{margin-top:28px;background:#171614;color:#faf8f1;border-radius:20px;padding:28px;display:grid;grid-template-columns:1fr auto;gap:20px;align-items:center}.audit-panel .audit-cta-actions{display:flex;gap:12px;flex-wrap:wrap}.audit-panel .audit-cta-box p{margin-top:8px}.audit-panel .audit-error h3{margin-bottom:8px}.audit-panel .audit-error p{margin-bottom:18px}@media(max-width:700px){.audit-teaser{align-items:flex-start;flex-direction:column}.audit-panel .audit-form{flex-direction:column}.audit-panel .scores-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.audit-panel .issues-grid{grid-template-columns:1fr}.audit-panel .audit-cta-box{grid-template-columns:1fr}}</style></head>
 <body id="sus">
-<header class="wrap"><a class="brand" href="#sus">alexandru<span>ghita</span></a><nav id="links"><a href="#services">Services</a><a href="#ai">AI consulting</a><a href="#projects">Projects</a><a href="#about">About</a></nav>
+<header class="wrap"><a class="brand" href="#sus">alexandru<span>ghiță</span></a><nav id="links"><a href="#services">Services</a><a href="#ai">AI consulting</a><a href="#projects">Projects</a><a href="#about">About</a></nav>
 <a href="#contact" class="btn black">Let’s talk</a><button class="menu" aria-label="Menu" aria-expanded="false" aria-controls="links"><i></i><i></i></button></header>
 <main>
 <section class="hero wrap"><div class="intro"><div class="status"><i></i>Available for projects</div>
@@ -170,8 +170,84 @@
 <details><summary>Local SEO and AI search</summary><div><p>I review your Google Business Profile, local landing pages and how your business is represented in traditional search and AI assistants.</p><a class="line" href="#ai-search" data-topic="Local SEO and AI search">Explore AI search</a></div></details>
 <details><summary>Analytics and conversions</summary><div><p>Set up Google Analytics 4 and Tag Manager to measure forms, calls and orders. Understand which campaigns bring real enquiries.</p><a class="line" href="#contact" data-topic="Analytics and conversions">Let’s discuss your project</a></div></details>
 </div></div>
-<div class="audit reveal"><div><h3>Already have a website?</h3>Get a free check of its speed, SEO and technical issues.</div><a class="btn black" href="/test/" target="_blank" rel="noopener">Test your website</a></div>
-</section>
+<section class="audit reveal" id="test"><div class="audit-teaser" role="button" tabindex="0" aria-expanded="false" aria-controls="auditPanel"><div><h3>Already have a website?</h3><p>Get a free check of its speed, SEO and technical issues.</p></div><button class="btn black" type="button">Test your website</button></div><div class="audit-panel" id="auditPanel" hidden><section class="audit-hero" id="auditHero">
+      <div class="audit-inner">
+        <div class="audit-badges">
+          <span class="badge">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+            Free
+          </span>
+          <span class="badge">No account needed</span>
+          <span class="badge">Fast results</span>
+        </div>
+        <h1>How good is<br><span class="accent">your website?</span></h1>
+        <p>Enter your URL and get a free review of speed, SEO, accessibility and mobile experience.</p>
+        <form class="audit-form" id="auditForm">
+          <input
+            type="text"
+            class="audit-input"
+            id="urlInput"
+            placeholder="site-ul-tau.ro"
+            autocomplete="url"
+            spellcheck="false"
+            inputmode="url"
+          />
+          <button type="submit" class="btn btn-primary">Analyse →</button>
+        </form>
+        <p class="audit-note">Powered by Google PageSpeed. No data stored.</p>
+      </div>
+    </section>
+
+    <!-- Loading -->
+    <section class="audit-loading" id="auditLoading">
+      <div class="audit-inner">
+        <div class="loading-spinner"></div>
+        <p class="loading-text" id="loadingText">Checking page speed...</p>
+        <p class="loading-url" id="loadingUrl"></p>
+      </div>
+    </section>
+
+    <!-- Error -->
+    <section class="audit-error" id="auditError">
+      <div class="audit-inner">
+        <h3 id="errorTitle">We could not analyse this website</h3>
+        <p id="errorMsg">Check the URL and try again.</p>
+        <button class="btn btn-outline" onclick="resetForm()">← Try again</button>
+      </div>
+    </section>
+
+    <!-- Results -->
+    <section class="audit-results" id="auditResults">
+      <div class="audit-inner">
+
+        <div class="result-meta">
+          <span class="result-url-badge">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+            <strong id="resultUrl"></strong>
+          </span>
+          <button class="btn btn-outline" style="font-size:12px;padding:5px 14px;" onclick="resetForm()">← Test another URL</button>
+        </div>
+
+        <!-- Score circles -->
+        <div class="scores-grid" id="scoresGrid"></div>
+
+        <!-- Issues list -->
+        <div id="issuesContainer"></div>
+
+        <!-- CTA -->
+        <div class="audit-cta-box" id="auditCta" style="display:none;">
+          <div>
+            <h3 id="ctaTitle">I can fix these issues.</h3>
+            <p>You work directly with me, no agency. I’ll reply with a clear estimate of cost and timing.</p>
+          </div>
+          <div class="audit-cta-actions">
+            <a id="ctaEmail" href="/#contact" class="btn btn-primary">Get in touch →</a>
+            <a href="https://wa.me/40723360305" target="_blank" rel="noopener" class="btn btn-outline-white btn">WhatsApp</a>
+          </div>
+        </div>
+
+      </div>
+    </section></div></section></section>
 <section id="ai" class="dark"><div class="wrap space"><div class="reveal"><h2><span class="ink" style="--art:url(/clay/ink7.svg)">AI</span> <span class="ink" style="--art:url(/clay/ink8.svg)">with</span> <span class="ink" style="--art:url(/clay/ink9.svg)">purpose.</span><br><em><span class="ink" style="--art:url(/clay/ink10.svg)">You</span> <span class="ink" style="--art:url(/clay/ink11.svg)">stay</span> <span class="ink" style="--art:url(/clay/ink12.svg)">in</span> <span class="ink" style="--art:url(/clay/ink13.svg)">control.</span></em></h2><div class="tag">AI consulting for small businesses</div></div>
 <div class="split"><div class="duo"><div class="blob"></div><div class="phone-scene"><img src="/clay/ai.webp" loading="lazy" decoding="async" alt="Alex scrolling on his phone while a little robot waves beside him."><div class="swipe" aria-hidden="true"></div><div class="wave" aria-hidden="true"></div></div><button id="waveplay" class="motion" aria-label="Pause animation" title="Pause animation"><svg width="20" height="20" viewBox="0 0 20 20" fill="currentColor"><path d="M5 3h3v14H5zM12 3h3v14h-3z"/></svg></button></div>
 <div class="reveal"><p class="lead">We start with a task that takes up time every day. Then we test a practical solution using ChatGPT, Claude or Gemini — based on the tools your team already uses.</p><div class="tabs" aria-label="AI integration examples" role="group"><button aria-pressed="true">For your team</button><button aria-pressed="false">On your website</button><button aria-pressed="false">Data safety</button></div><div id="example" aria-live="polite"></div><a class="btn gold" href="#contact" data-topic="AI consulting">Let’s talk about AI</a></div></div>
@@ -191,4 +267,4 @@
 <details><summary>Do I need to buy AI subscriptions?</summary><p>We review the tools you already have, who will use AI and what data they work with. Before implementation, we compare licence and integration costs with the time saved in a pilot.</p></details>
 </div></section>
 <footer id="contact"><div class="wrap space"><div class="reveal"><h2><span class="ink" style="--art:url(/clay/ink21.svg)">Let’s</span> <span class="ink" style="--art:url(/clay/ink22.svg)">talk</span> <span class="ink" style="--art:url(/clay/ink23.svg)">.</span></h2><div class="tag">Contact</div><p class="lead">Tell me what you have in mind. The first conversation is free.</p><div class="actions"><a id="email" class="btn black" href="mailto:holla@alexandrughita.eu">holla@alexandrughita.eu</a><a class="line" href="https://wa.me/40723360305" target="_blank" rel="noopener">WhatsApp</a></div></div><div class="legal"><span>© 2026 Alexandru Ghiță · Timișoara, Romania</span><a href="#sus">Back to top</a></div></div></footer>
-</main></body></html>
+</main><script defer src="/clay/audit.js"></script></body></html>
