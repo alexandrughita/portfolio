@@ -257,6 +257,9 @@ if(!reduce.matches && CSS.supports('mask-image','url(x)')){
  },{rootMargin:'120px 0px',threshold:.12})
  for(const heading of all('h1,h2')){
   if(!heading.querySelector('.ink'))continue
+  // English page: animate only the language-specific hero artwork.
+  // Other English section headings remain real, readable HTML text.
+  if(isEnglish && !heading.closest('.hero'))continue
   heading.classList.add('ink-ready')
   inkObserver.observe(heading)
  }
