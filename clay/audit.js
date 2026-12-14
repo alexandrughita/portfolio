@@ -10,7 +10,7 @@ if (auditTeaser) {
   auditTeaser.addEventListener('click', toggleAudit);
   auditTeaser.addEventListener('keydown', event => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); toggleAudit(); } });
 }
-const isEnglish = document.documentElement.lang === 'en';
+const auditEnglish = document.documentElement.lang === 'en';
     const AUDIT_MAP = {
       'render-blocking-resources': {
         title: 'Pagina se încarcă lent din cauza scripturilor',
@@ -154,7 +154,7 @@ const isEnglish = document.documentElement.lang === 'en';
     }
 
     // ── Loading ───────────────────────────────────────────
-    const loadingMsgs = isEnglish ? ['Checking page speed...', 'Reviewing SEO...', 'Testing mobile experience...', 'Inspecting images...', 'Checking HTML structure...', 'Reviewing accessibility...', 'Preparing your report...'] : ['Analizăm viteza paginii...', 'Verificăm SEO-ul...', 'Testăm pe mobil...', 'Inspectăm imaginile...', 'Verificăm structura HTML...', 'Analizăm accesibilitatea...', 'Se generează raportul...'];
+    const loadingMsgs = auditEnglish ? ['Checking page speed...', 'Reviewing SEO...', 'Testing mobile experience...', 'Inspecting images...', 'Checking HTML structure...', 'Reviewing accessibility...', 'Preparing your report...'] : ['Analizăm viteza paginii...', 'Verificăm SEO-ul...', 'Testăm pe mobil...', 'Inspectăm imaginile...', 'Verificăm structura HTML...', 'Analizăm accesibilitatea...', 'Se generează raportul...'];
     let loadingTimer;
 
     function startLoading(url) {
@@ -222,9 +222,9 @@ const isEnglish = document.documentElement.lang === 'en';
 
       // Scores
       const scoreMap = [
-        ['performance', isEnglish ? 'Performance' : 'Performanță'],
+        ['performance', auditEnglish ? 'Performance' : 'Performanță'],
         ['seo', 'SEO'],
-        ['accessibility', isEnglish ? 'Accessibility' : 'Accesibilitate'],
+        ['accessibility', auditEnglish ? 'Accessibility' : 'Accesibilitate'],
         ['best-practices', 'Best Practices'],
       ];
       let scoresHtml = '';
@@ -274,7 +274,7 @@ const isEnglish = document.documentElement.lang === 'en';
           const ageMonths = (new Date().getFullYear() - ry) * 12 + (new Date().getMonth() + 1 - rm);
           if (ageMonths > 12) {
             const years = Math.floor(ageMonths / 12);
-            const ageText = isEnglish ? `${years} ${years === 1 ? 'year' : 'years'}` : (years === 1 ? '1 an' : `${years} ani`);
+            const ageText = auditEnglish ? `${years} ${years === 1 ? 'year' : 'years'}` : (years === 1 ? '1 an' : `${years} ani`);
             high.unshift(`
               <div class="audit-card high">
                 <div class="audit-impact"><span class="impact-dot"></span>Impact ridicat</div>
@@ -317,7 +317,7 @@ const isEnglish = document.documentElement.lang === 'en';
           </div>
           <div class="issues-grid">${all.join('')}</div>`;
       }
-      document.getElementById('issuesContainer').innerHTML = isEnglish ? issuesHtml.replaceAll('Am găsit', 'Found').replaceAll('probleme', 'issues').replaceAll('problemă', 'issue') : issuesHtml;
+      document.getElementById('issuesContainer').innerHTML = auditEnglish ? issuesHtml.replaceAll('Am găsit', 'Found').replaceAll('probleme', 'issues').replaceAll('problemă', 'issue') : issuesHtml;
 
       // URL label
       try {
@@ -327,7 +327,7 @@ const isEnglish = document.documentElement.lang === 'en';
       // CTA
       if (all.length > 0) {
         document.getElementById('ctaTitle').textContent =
-          all.length === 1 ? (isEnglish ? 'I can fix this issue.' : 'Pot rezolva această problemă.') : (isEnglish ? `I can fix all ${all.length} issues.` : `Pot rezolva toate cele ${all.length} probleme.`);
+          all.length === 1 ? (auditEnglish ? 'I can fix this issue.' : 'Pot rezolva această problemă.') : (auditEnglish ? `I can fix all ${all.length} issues.` : `Pot rezolva toate cele ${all.length} probleme.`);
         const encodedUrl = encodeURIComponent(url);
         document.getElementById('ctaEmail').href = `/#contact?site=${encodedUrl}`;
         document.getElementById('auditCta').style.display = 'grid';
@@ -361,8 +361,8 @@ const isEnglish = document.documentElement.lang === 'en';
 
       if (!url) {
         document.getElementById('auditError').classList.add('active');
-        document.getElementById('errorTitle').textContent = isEnglish ? 'Invalid URL' : 'URL invalid';
-        document.getElementById('errorMsg').textContent = isEnglish ? 'Enter a valid URL, e.g. https://your-website.com' : 'Introdu un URL valid, ex: https://site-ul-tau.ro';
+        document.getElementById('errorTitle').textContent = auditEnglish ? 'Invalid URL' : 'URL invalid';
+        document.getElementById('errorMsg').textContent = auditEnglish ? 'Enter a valid URL, e.g. https://your-website.com' : 'Introdu un URL valid, ex: https://site-ul-tau.ro';
         return;
       }
 
@@ -388,17 +388,17 @@ const isEnglish = document.documentElement.lang === 'en';
         document.getElementById('auditHero').style.display = '';
         document.getElementById('auditError').classList.add('active');
         if (err.message?.includes('NOT_HTML')) {
-          document.getElementById('errorTitle').textContent = isEnglish ? 'This URL does not point to a web page' : 'URL-ul nu duce la o pagină web';
-          document.getElementById('errorMsg').textContent = isEnglish ? 'Make sure the URL points to a website, not a file or API.' : 'Asigură-te că URL-ul duce la un site, nu la un fișier sau API.';
+          document.getElementById('errorTitle').textContent = auditEnglish ? 'This URL does not point to a web page' : 'URL-ul nu duce la o pagină web';
+          document.getElementById('errorMsg').textContent = auditEnglish ? 'Make sure the URL points to a website, not a file or API.' : 'Asigură-te că URL-ul duce la un site, nu la un fișier sau API.';
         } else if (err.message?.includes('429') || err.message?.includes('quota')) {
-          document.getElementById('errorTitle').textContent = isEnglish ? 'Too many requests' : 'Prea multe cereri';
-          document.getElementById('errorMsg').textContent = isEnglish ? 'Please try again in a few minutes.' : 'Încearcă din nou în câteva minute.';
+          document.getElementById('errorTitle').textContent = auditEnglish ? 'Too many requests' : 'Prea multe cereri';
+          document.getElementById('errorMsg').textContent = auditEnglish ? 'Please try again in a few minutes.' : 'Încearcă din nou în câteva minute.';
         } else if (err.message?.includes('FAILED')) {
-          document.getElementById('errorTitle').textContent = isEnglish ? 'The website could not be reached' : 'Site-ul nu a putut fi accesat';
-          document.getElementById('errorMsg').textContent = isEnglish ? 'Check that the website is online and try again.' : 'Verifică că site-ul funcționează și încearcă din nou.';
+          document.getElementById('errorTitle').textContent = auditEnglish ? 'The website could not be reached' : 'Site-ul nu a putut fi accesat';
+          document.getElementById('errorMsg').textContent = auditEnglish ? 'Check that the website is online and try again.' : 'Verifică că site-ul funcționează și încearcă din nou.';
         } else {
-          document.getElementById('errorTitle').textContent = isEnglish ? 'We could not analyse this website' : 'Nu am putut analiza site-ul';
-          document.getElementById('errorMsg').textContent = isEnglish ? 'Check the URL (e.g. https://your-website.com) and try again.' : 'Verifică URL-ul (ex: https://site-ul-tau.ro) și încearcă din nou.';
+          document.getElementById('errorTitle').textContent = auditEnglish ? 'We could not analyse this website' : 'Nu am putut analiza site-ul';
+          document.getElementById('errorMsg').textContent = auditEnglish ? 'Check the URL (e.g. https://your-website.com) and try again.' : 'Verifică URL-ul (ex: https://site-ul-tau.ro) și încearcă din nou.';
         }
       }
     });
