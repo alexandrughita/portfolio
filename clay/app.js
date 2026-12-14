@@ -1,6 +1,15 @@
 const $=s=>document.querySelector(s), all=s=>[...document.querySelectorAll(s)]
 const isEnglish=document.documentElement.lang==='en'
-const examples=[
+const examples=isEnglish?[
+ {role:'guard',alt:'a robotic guard dog',title:'Who can access your data?',
+  text:'Before connecting AI to company documents, we define what it can read and what stays private. We test permissions with sample data and ask for your approval before any quote is sent.'},
+ {role:'math',alt:'a robot with glasses and a calculator board',title:'From email to quote',
+  text:'A customer asks for a price. The assistant extracts quantities from the email and calculates the total using your price list. You receive the draft on your phone, check the numbers and decide whether to send it.'},
+ {role:'support',alt:'a robot wearing a headset and microphone',title:'A helpful website assistant',
+  text:'A visitor asks when an order can be delivered. The assistant checks your delivery policy and replies instantly. If a person needs to step in, it sends your team a summary of the request.'},
+ {role:'detective',alt:'a detective robot with a magnifying glass',title:'Where did that answer come from?',
+  text:'Your website says returns are accepted within 14 days, while an internal guide says 30. The assistant shows you both sources and asks for confirmation before replying to the customer.'}
+]:[
  {role:'guard',alt:'un câine robot de pază',title:'Cine are acces la date?',
   text:'Înainte să conectăm AI-ul la documentele firmei, stabilim ce poate citi și ce rămâne privat. Testăm accesul cu date fictive și cerem aprobarea ta înainte de trimiterea ofertelor.'},
  {role:'math',alt:'un robot cu ochelari și o tablă de calcul',title:'Din e-mail în ofertă',
@@ -10,7 +19,7 @@ const examples=[
  {role:'detective',alt:'un robot detectiv cu lupă',title:'De unde vine răspunsul?',
   text:'Pe site apar 14 zile pentru retur, iar în ghidul intern apar 30. Asistentul îți arată ambele surse și cere o confirmare înainte să îi răspundă clientului.'}
 ]
-$('.tape div').innerHTML=('<span>'+['Web design','Consultanță AI','E-commerce','SEO','Automatizări','WordPress','AI Search','Securitate'].map(x=>'<b>'+x+'</b>').join('')+'</span>').repeat(3)
+$('.tape div').innerHTML=('<span>'+ (isEnglish?['Web design','AI consulting','E-commerce','SEO','Automation','WordPress','AI search','Security']:['Web design','Consultanță AI','E-commerce','SEO','Automatizări','WordPress','AI Search','Securitate']).map(x=>'<b>'+x+'</b>').join('')+'</span>').repeat(3)
 
 all('#list details').forEach((d,i)=>{
  d.ontoggle=()=>{if(!d.open)return
@@ -82,7 +91,7 @@ Promise.all(all('.stage img').map(im=>im.decode())).then(()=>{ready=true;playbac
 
 // Both gestures share three clay poses but run on separate beats.
 const phoneScene=$('.phone-scene'),waveButton=$('#waveplay')
-const frames=['ai.webp','mid.webp','up.webp'].map(src=>{const img=new Image();img.src='clay/'+src;return img})
+const frames=['ai.webp','mid.webp','up.webp'].map(src=>{const img=new Image();img.src='/clay/'+src;return img})
 let stopAI=reduce.matches, aiTimer, aiVisible=false, loaded=false
 const gestures=[[0,0,0],[650,1,0],[760,2,0],[1100,1,0],[1230,0,0],
  [1690,0,1],[1830,0,2],[2110,0,1],[2230,0,0],[2410,0,1],[2530,0,2],
