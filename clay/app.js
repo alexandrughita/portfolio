@@ -52,7 +52,6 @@ let queued=false
 const blobs=all('.blob')
 function move(){
  queued=false
- cycleCompanion()
  if(reduce.matches)return
  blobs.forEach(el=>{let r=el.parentNode.getBoundingClientRect()
  if(r.bottom>0&&r.top<innerHeight)el.style.translate='0 '+Math.max(-24,Math.min(24,Math.round((innerHeight/2-r.top-r.height/2)*.14)))+'px'})
