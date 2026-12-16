@@ -309,3 +309,27 @@ html[lang="ro"] .hero h1 .ink > svg{
   color:var(--gold);
   opacity:.72;
 }
+
+
+/* English heading fix: keep translated copy as real, readable text.
+   The custom English SVG letter masks distort glyph proportions and overlap
+   at responsive sizes. Preserve the existing gold hero underline accent. */
+html[lang="en"] h1 .ink,
+html[lang="en"] h2 .ink,
+html[lang="en"] h3 .ink {
+  color: var(--ink);
+  -webkit-text-fill-color: currentColor;
+  background: none;
+}
+html[lang="en"] h1 .ink::before,
+html[lang="en"] h2 .ink::before,
+html[lang="en"] h3 .ink::before {
+  display: none !important;
+  content: none;
+}
+html[lang="en"] .ink > svg {
+  display: none !important;
+}
+html[lang="en"] .hero h1 > span > svg {
+  display: block;
+}
